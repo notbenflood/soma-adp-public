@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#18181b" />
+    <meta name="apple-mobile-web-app-title" content="Soma" />
+    <title>Soma</title>
+    <!-- PAPERCLIP_RUNTIME_BRANDING_START -->
+    <!-- PAPERCLIP_RUNTIME_BRANDING_END -->
+    <!-- SOMA_ADP_FAVICON_START -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <!-- SOMA_ADP_FAVICON_END -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials" />
+    <script>
+      (() => {
+        const key = "paperclip.theme";
+        const darkThemeColor = "#18181b";
+        const lightThemeColor = "#ffffff";
+        try {
+          const stored = window.localStorage.getItem(key);
+          const textSize = window.localStorage.getItem("paperclip.textSize");
+          if (["extra-small", "small", "large", "extra-large"].includes(textSize)) {
+            document.documentElement.dataset.paperclipTextSize = textSize;
+          }
+          const prefersDark =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const fallback = prefersDark ? "dark" : "light";
+          const theme = stored === "light" || stored === "dark" ? stored : fallback;
+          const isDark = theme === "dark";
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+          const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute("content", isDark ? darkThemeColor : lightThemeColor);
+          }
+        } catch {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        }
+      })();
+    </script>
+    <style>
+      #paperclip-boot-loader { display: none; }
+      @media (width < 768px) {
+        #paperclip-boot-loader:not([hidden]) {
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          background: var(--background, Canvas);
+          color: var(--muted-foreground, GrayText);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #paperclip-boot-loader path { animation: paperclip-boot-draw 1s linear infinite; }
+      }
+      @keyframes paperclip-boot-draw {
+        0% { stroke-dasharray: 0 85.717; stroke-dashoffset: -85.717; }
+        39% { stroke-dasharray: 85.717 85.717; stroke-dashoffset: 0; }
+        78%, 100% { stroke-dasharray: 0 85.717; stroke-dashoffset: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="paperclip-boot-loader" role="status" aria-label="Loading Soma">
+      <svg viewBox="-1 -1 26 26" width="96" height="96" aria-hidden="true">
+        <path
+          d="M16 6 l-8.414 8.586 a2.000 2.000 0 0 0 2.828 2.828 l8.414 -8.586 a4.000 4.000 0 1 0 -5.657 -5.657 l-8.379 8.551 a6.000 6.000 0 1 0 8.485 8.485 l8.379 -8.551"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+    <!-- Keep recovery outside #root so it cannot be mistaken for a mounted app.
+         It must work even when the app's JavaScript or stylesheet cannot load. -->
+    <section id="paperclip-startup" role="status" aria-live="polite" hidden>
+      <div class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center space-y-4 px-4 py-10">
+        <div>
+          <h1 id="paperclip-startup-title" class="text-lg font-semibold">Soma couldn’t start</h1>
+          <p id="paperclip-startup-message" class="mt-1 text-sm text-muted-foreground">
+            Part of the app failed to load. Check your connection and reload this page to try again.
+          </p>
+        </div>
+        <div>
+          <button id="paperclip-startup-reload" type="button" class="inline-flex items-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground">
+            Reload page
+          </button>
+        </div>
+      </div>
+    </section>
+    <script>
+      // This guard is deliberately inline and independent of the module graph:
+      // React's error boundary cannot catch an import that prevents React loading.
+      (() => {
+        const root = document.getElementById("root");
+        const loading = document.getElementById("paperclip-boot-loader");
+        const notice = document.getElementById("paperclip-startup");
+        const title = document.getElementById("paperclip-startup-title");
+        const message = document.getElementById("paperclip-startup-message");
+        const reload = document.getElementById("paperclip-startup-reload");
+        const retry = () => window.location.reload();
+        const finished = () => root.childElementCount > 0;
+        const cleanup = () => {
+          clearTimeout(timer);
+          observer.disconnect();
+          window.removeEventListener("error", onError, true);
+          window.removeEventListener("unhandledrejection", onFailure);
+          reload.removeEventListener("click", retry);
+          loading.remove();
+          notice.remove();
+        };
+        const onFailure = () => {
+          if (finished()) return cleanup();
+          loading.hidden = true;
+          title.textContent = "Soma couldn’t start";
+          message.textContent = "Part of the app failed to load. Check your connection and reload this page to try again.";
+          notice.hidden = false;
+        };
+        const onError = (event) => {
+          // Ignore images and other incidental resources. Preserve the original
+          // error for the browser console; never display raw errors or URLs here.
+          if (event instanceof ErrorEvent || event.target instanceof HTMLScriptElement ||
+              (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet")) onFailure();
+        };
+        const observer = new MutationObserver(() => { if (finished()) cleanup(); });
+        observer.observe(root, { childList: true });
+        const timer = setTimeout(() => {
+          if (finished()) return cleanup();
+          if (!notice.hidden) return;
+          loading.hidden = true;
+          title.textContent = "Soma is taking longer to load";
+          message.textContent = "You can keep waiting, or reload this page to try again.";
+          notice.hidden = false;
+        }, 30_000);
+        window.addEventListener("error", onError, true);
+        window.addEventListener("unhandledrejection", onFailure);
+        reload.addEventListener("click", retry);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

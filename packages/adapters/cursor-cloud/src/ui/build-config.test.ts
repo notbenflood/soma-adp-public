@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import type { CreateConfigValues } from "@soma-adp/adapter-utils";
+import { buildCursorCloudConfig } from "./build-config.js";
+
+function makeValues(overrides: Partial<CreateConfigValues> = {}): CreateConfigValues {
+  return {
+    adapterType: "cursor_cloud",
+    cwd: "",
+    instructionsFilePath: "",
+    model: "",
+    thinkingEffort: "",
+    chrome: false,
+    dangerouslySkipPermissions: false,
+    search: false,
+    fastMode: false,
+    dangerouslyBypassSandbox: false,
+    command: "",
+    args: "",
+    extraArgs: "",
+    envVars: "",
+    envBindings: {},
+    url: "",
+    payloadTemplateJson: "",
+    workspaceStrategyType: "project_primary",
+    workspaceBaseRef: "",
+    workspaceBranchTemplate: "",
+    worktreeParentDir: "",
+    runtimeServicesJson: "",
+    maxTurnsPerRun: 1000,
+    heartbeatEnabled: false,
+    intervalSec: 300,
+    adapterSchemaValues: {},
+    ...overrides,
+  };
+}
+
+describe("buildCursorCloudConfig", () => {
+  it("persists schema values, the model, and the instructions path", () => {
+    const config = buildCursorCloudConfig(
+      makeValues({
+        instructionsFilePath: ".cursor/AGENTS.md",
+        model: "gpt-5.4",
+        adapterSchemaValues: {
+          repoUrl: "https://github.com/paperclipai/paperclip.git",
+          runtimeEnvType: "pool",
+          runtimeEnvName: "trusted-workers",
+          autoCreatePR: true,
+        },
+      }),
+    );
+
+    expect(config).toMatchObject({
+      instructionsFilePath: ".cursor/AGENTS.md",
+      model: "gpt-5.4",
+      repoUrl: "https://github.com/paperclipai/paperclip.git",
+      runtimeEnvType: "pool",
+      runtimeEnvName: "trusted-workers",
+      autoCreatePR: true,
+    });
+  });
+
+  it("merges structured env bindings over legacy envVars text", () => {
+    const config = buildCursorCloudConfig(
+      makeValues({
+        envVars: ["CURSOR_API_KEY=legacy-key", "PLAIN=value", "INVALID KEY=nope"].join("\n"),
+        envBindings: {
+          CURSOR_API_KEY: { type: "secret_ref", secretId: "secret-1", version: "latest" },
+          STRUCTURED_ONLY: "from-binding",
+        },
+      }),
+    );
+
+    expect(config.env).toEqual({
+      CURSOR_API_KEY: { type: "secret_ref", secretId: "secret-1", version: "latest" },
+      PLAIN: { type: "plain", value: "value" },
+      STRUCTURED_ONLY: { type: "plain", value: "from-binding" },
+    });
+  });
+});

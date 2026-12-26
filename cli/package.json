@@ -1,0 +1,70 @@
+{
+  "name": "soma-adp",
+  "version": "0.3.1",
+  "description": "Soma CLI \u2014 orchestrate AI agent teams to run a business",
+  "type": "module",
+  "bin": {
+    "soma-adp": "./dist/index.js"
+  },
+  "keywords": [
+    "paperclip",
+    "ai",
+    "agents",
+    "orchestration",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/notbenflood/soma-adp-public",
+    "directory": "cli"
+  },
+  "homepage": "https://github.com/notbenflood/soma-adp-public",
+  "bugs": {
+    "url": "https://github.com/notbenflood/soma-adp-public/issues"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "node --input-type=module -e \"import esbuild from 'esbuild'; import config from './esbuild.config.mjs'; await esbuild.build(config);\" && chmod +x dist/index.js",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "build:runtime": "node scripts/bundle-runtime.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.7.0",
+    "@soma-adp/adapter-claude-local": "workspace:*",
+    "@soma-adp/adapter-codex-local": "workspace:*",
+    "@soma-adp/adapter-cursor-cloud": "workspace:*",
+    "@soma-adp/adapter-cursor-local": "workspace:*",
+    "@soma-adp/adapter-gemini-local": "workspace:*",
+    "@soma-adp/adapter-grok-local": "workspace:*",
+    "@soma-adp/adapter-kimi-local": "workspace:*",
+    "@soma-adp/adapter-opencode-local": "workspace:*",
+    "@soma-adp/adapter-pi-local": "workspace:*",
+    "@soma-adp/adapter-openclaw-gateway": "workspace:*",
+    "@soma-adp/adapter-utils": "workspace:*",
+    "@soma-adp/db": "workspace:*",
+    "@soma-adp/server": "workspace:*",
+    "@soma-adp/shared": "workspace:*",
+    "@soma-adp/adapter-hermes": "workspace:*",
+    "drizzle-orm": "0.45.2",
+    "dotenv": "^17.4.2",
+    "commander": "^15.0.0",
+    "embedded-postgres": "^18.1.0-beta.16",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  }
+}

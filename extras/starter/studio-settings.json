@@ -1,0 +1,15 @@
+{
+  "pausedAgents": ["agentic-optimization-engineer"],
+  "experimental": {
+    "enableNativeRunner": false,
+    "enableStreamlinedLeftNavigation": true,
+    "enableApps": true,
+    "enablePublicMcp": false,
+    "enableOpenAiDot": false,
+    "enableMcpAggregators": true,
+    "enableExperimentalFileViewer": true,
+    "enableSimplifiedEnglishInteractions": true,
+    "enableWorkspaceBranchReconcileForward": true,
+    "enableWorkspaceDirtyQuarantineRepair": true
+  }
+}

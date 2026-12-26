@@ -1,0 +1,34 @@
+# Soma ADP in a container: one container, same on Mac, Windows and Linux.
+#
+# Folder layout this expects (names are just a convention):
+#   soma-adp/app/      this repository
+#   soma-adp/config/   your private config repo (agents, settings)  - optional
+#   soma-adp/data/     live database, uploads, secrets - never in Git
+#
+# Run from this folder:   docker compose up -d --build
+# Settings come from a file named .env next to this one (copy .env.example).
+services:
+  soma-adp:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    pids_limit: 2048
+    stop_grace_period: 90s
+    ports:
+      - "${SOMA_ADP_PORT:-3100}:3100"
+    environment:
+      HOST: "0.0.0.0"
+      SOMA_ADP_HOME: "/paperclip"
+      SOMA_ADP_DEPLOYMENT_MODE: "authenticated"
+      SOMA_ADP_DEPLOYMENT_EXPOSURE: "private"
+      SOMA_ADP_PUBLIC_URL: "${SOMA_ADP_PUBLIC_URL:-http://localhost:3100}"
+      SOMA_ADP_ALLOWED_HOSTNAMES: "${SOMA_ADP_ALLOWED_HOSTNAMES:-}"
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env (see .env.example)}"
+      SOMA_ADP_TOOL_ACTION_SIGNING_SECRET: "${SOMA_ADP_TOOL_ACTION_SIGNING_SECRET:?Set SOMA_ADP_TOOL_ACTION_SIGNING_SECRET in .env}"
+    volumes:
+      # Everything private/live lives here, outside Git.
+      - "${SOMA_ADP_DATA_DIR:-../../../data}:/paperclip"
+      # The starter agent team, read-only, so it can be imported from inside the container.
+      - "../starter:/starter:ro"
+      # Optional: folders your agents may work in. Point WORKSPACES_DIR at a real folder.
+      - "${WORKSPACES_DIR:-../../../workspaces}:/workspaces"
